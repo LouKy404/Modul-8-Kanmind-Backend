@@ -1,10 +1,18 @@
 """API views for registration and login."""
+from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.authtoken.models import Token
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .serializers import LoginSerializer, RegistrationSerializer
+from .serializers import (
+    EmailQuerySerializer,
+    LoginSerializer,
+    RegistrationSerializer,
+    UserSerializer,
+)
+User = get_user_model()
 
 
 def build_auth_response(user):
@@ -46,3 +54,20 @@ class LoginView(generics.GenericAPIView):
         user = serializer.validated_data['user']
         data = build_auth_response(user)
         return Response(data, status=status.HTTP_200_OK)
+
+
+class EmailCheckView(generics.GenericAPIView):
+    """Return the user that belongs to a given email address."""
+
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        """Validate the email parameter and respond with the matching user."""
+        query = EmailQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        email = query.validated_data['email']
+        user = get_object_or_404(self.get_queryset(), email=email)
+        serializer = self.get_serializer(user)
+        return Response(serializer.data, status=status.HTTP_200_OK)

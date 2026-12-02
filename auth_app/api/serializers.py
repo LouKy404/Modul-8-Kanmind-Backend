@@ -49,3 +49,9 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError('Invalid email or password.')
         attrs['user'] = user
         return attrs
+
+
+class EmailQuerySerializer(serializers.Serializer):
+    """Validate the email query parameter of the email check."""
+
+    email = serializers.EmailField()
