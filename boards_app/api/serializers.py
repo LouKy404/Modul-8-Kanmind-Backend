@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from boards_app.models import Board
+from auth_app.api.serializers import UserSerializer
+from tasks_app.api.serializers import BoardTaskSerializer
 
 User = get_user_model()
 
@@ -41,3 +43,29 @@ class BoardListSerializer(serializers.ModelSerializer):
     def get_tasks_high_prio_count(self, obj):
         """Return the number of tasks with high priority."""
         return obj.tasks.filter(priority='high').count()
+
+
+class BoardDetailSerializer(serializers.ModelSerializer):
+    """Single board with its members and tasks."""
+
+    owner_id = serializers.IntegerField(source='owner.id', read_only=True)
+    members = UserSerializer(many=True, read_only=True)
+    tasks = BoardTaskSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Board
+        fields = ['id', 'title', 'owner_id', 'members', 'tasks']
+
+
+class BoardUpdateSerializer(serializers.ModelSerializer):
+    """Change title and members, answer with full owner and member data."""
+
+    members = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), many=True, write_only=True
+    )
+    owner_data = UserSerializer(source='owner', read_only=True)
+    members_data = UserSerializer(source='members', many=True, read_only=True)
+
+    class Meta:
+        model = Board
+        fields = ['id', 'title', 'members', 'owner_data', 'members_data']

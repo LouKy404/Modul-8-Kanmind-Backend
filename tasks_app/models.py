@@ -46,3 +46,21 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+class Comment(models.Model):
+    """A comment written by a user on a task."""
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='comments')
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='comments',
+    )
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Comment'
+        verbose_name_plural = 'Comments'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.author} on {self.task}'
