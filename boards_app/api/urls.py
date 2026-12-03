@@ -1,4 +1,9 @@
-﻿from django.urls import path
+﻿"""URL routes for the board endpoints."""
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = [
-]
+from .views import BoardViewSet
+
+router = DefaultRouter()
+router.register('boards', BoardViewSet)
+
+urlpatterns = router.urls
