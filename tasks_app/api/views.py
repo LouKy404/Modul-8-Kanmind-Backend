@@ -1,6 +1,6 @@
 """Views for the task endpoints."""
 from django.shortcuts import get_object_or_404
-from rest_framework import viewsets
+from rest_framework import viewsets, generics
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 
@@ -41,3 +41,24 @@ class TaskViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         """Save the new task with the logged-in user as creator."""
         serializer.save(created_by=self.request.user)
+
+class AssignedTaskListView(generics.ListAPIView):
+    """List all tasks the logged-in user is assigned to."""
+
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        """Return only tasks where the user is the assignee."""
+        return Task.objects.filter(assignee=self.request.user)
+
+
+class ReviewingTaskListView(generics.ListAPIView):
+    """List all tasks the logged-in user has to review."""
+
+    serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        """Return only tasks where the user is the reviewer."""
+        return Task.objects.filter(reviewer=self.request.user)
