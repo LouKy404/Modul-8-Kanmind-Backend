@@ -1,4 +1,4 @@
-﻿"""URL routes for the task endpoints."""
+"""URL routes for the task endpoints."""
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 

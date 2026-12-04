@@ -4,8 +4,8 @@ from rest_framework import serializers
 
 from auth_app.api.serializers import UserSerializer
 from boards_app.api.permissions import is_board_member
-from tasks_app.models import Task, Comment
 from boards_app.models import Board
+from tasks_app.models import Comment, Task
 
 
 User = get_user_model()
@@ -65,6 +65,7 @@ class TaskSerializer(BoardTaskSerializer):
         check_board_member(attrs.get('reviewer'), board, 'reviewer_id')
         return attrs
 
+
 class TaskUpdateSerializer(TaskSerializer):
     """Task for partial updates, the board cannot be changed."""
 
@@ -82,8 +83,11 @@ class TaskUpdateSerializer(TaskSerializer):
     def validate_board(self, value):
         """Allow only the current board, a task cannot be moved."""
         if value != self.instance.board:
-            raise serializers.ValidationError('The board of a task cannot be changed.')
+            raise serializers.ValidationError(
+                'The board of a task cannot be changed.'
+            )
         return value
+
 
 class CommentSerializer(serializers.ModelSerializer):
     """Comment with the author's full name as plain text."""

@@ -1,17 +1,17 @@
 """Views for the task endpoints."""
 from django.shortcuts import get_object_or_404
-from rest_framework import viewsets, generics
+from rest_framework import generics, viewsets
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 
 from boards_app.api.permissions import is_board_member
 from boards_app.models import Board
-from tasks_app.models import Task, Comment
-from .serializers import (
-    CommentSerializer, TaskSerializer, TaskUpdateSerializer,
-)
+from tasks_app.models import Comment, Task
 from .permissions import (
     IsCommentAuthor, IsTaskBoardMember, IsTaskBoardMemberOrCreator,
+)
+from .serializers import (
+    CommentSerializer, TaskSerializer, TaskUpdateSerializer,
 )
 
 
@@ -46,6 +46,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         """Save the new task with the logged-in user as creator."""
         serializer.save(created_by=self.request.user)
 
+
 class AssignedTaskListView(generics.ListAPIView):
     """List all tasks the logged-in user is assigned to."""
 
@@ -67,6 +68,7 @@ class ReviewingTaskListView(generics.ListAPIView):
         """Return only tasks where the user is the reviewer."""
         return Task.objects.filter(reviewer=self.request.user)
 
+
 class CommentListCreateView(generics.ListCreateAPIView):
     """List the comments of a task or add a new one."""
 
@@ -79,7 +81,9 @@ class CommentListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         """Save the comment for the task with the user as author."""
-        serializer.save(task_id=self.kwargs['task_id'], author=self.request.user)
+        serializer.save(
+            task_id=self.kwargs['task_id'], author=self.request.user,
+        )
 
 
 class CommentDeleteView(generics.DestroyAPIView):

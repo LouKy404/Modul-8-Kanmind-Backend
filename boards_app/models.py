@@ -24,4 +24,5 @@ class Board(models.Model):
         ordering = ['title']
 
     def __str__(self):
+        """Return the title of the board."""
         return self.title

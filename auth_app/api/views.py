@@ -12,6 +12,7 @@ from .serializers import (
     RegistrationSerializer,
     UserSerializer,
 )
+
 User = get_user_model()
 
 

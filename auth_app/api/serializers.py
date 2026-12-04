@@ -6,7 +6,7 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """Compact user representation"""
+    """Compact user representation."""
 
     class Meta:
         model = User
@@ -24,6 +24,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         extra_kwargs = {'password': {'write_only': True}}
 
     def validate(self, attrs):
+        """Make sure both passwords are the same."""
         if attrs['password'] != attrs['repeated_password']:
             raise serializers.ValidationError(
                 {'repeated_password': 'Passwords do not match.'}
@@ -31,6 +32,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
+        """Create the user with the email as username."""
         validated_data.pop('repeated_password')
         return User.objects.create_user(
             username=validated_data['email'], **validated_data
@@ -44,6 +46,7 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
+        """Find the user by email and check the password."""
         user = User.objects.filter(email=attrs['email']).first()
         if user is None or not user.check_password(attrs['password']):
             raise serializers.ValidationError('Invalid email or password.')

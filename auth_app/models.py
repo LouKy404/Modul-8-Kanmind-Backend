@@ -17,4 +17,5 @@ class CustomUser(AbstractUser):
         ordering = ['fullname']
 
     def __str__(self):
+        """Return the full name and the email of the user."""
         return f'{self.fullname} ({self.email})'

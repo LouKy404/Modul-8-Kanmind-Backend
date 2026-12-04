@@ -1,4 +1,4 @@
-"""Database models for tasks."""
+"""Database models for tasks and comments."""
 from django.conf import settings
 from django.db import models
 
@@ -20,11 +20,17 @@ class Task(models.Model):
         ('high', 'High'),
     ]
 
-    board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='tasks')
+    board = models.ForeignKey(
+        Board, on_delete=models.CASCADE, related_name='tasks',
+    )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='to-do')
-    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default='to-do',
+    )
+    priority = models.CharField(
+        max_length=20, choices=PRIORITY_CHOICES, default='medium',
+    )
     assignee = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
         null=True, blank=True, related_name='assigned_tasks',
@@ -45,14 +51,19 @@ class Task(models.Model):
         ordering = ['due_date']
 
     def __str__(self):
+        """Return the title of the task."""
         return self.title
+
 
 class Comment(models.Model):
     """A comment written by a user on a task."""
 
-    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='comments')
+    task = models.ForeignKey(
+        Task, on_delete=models.CASCADE, related_name='comments',
+    )
     author = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='comments',
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='comments',
     )
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -63,4 +74,5 @@ class Comment(models.Model):
         ordering = ['created_at']
 
     def __str__(self):
+        """Return the author and the task of the comment."""
         return f'{self.author} on {self.task}'

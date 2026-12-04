@@ -1,5 +1,6 @@
 """Admin configuration for boards."""
 from django.contrib import admin
+
 from .models import Board
 
 
