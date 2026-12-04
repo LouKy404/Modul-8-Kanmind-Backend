@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from auth_app.api.serializers import UserSerializer
 from boards_app.api.permissions import is_board_member
-from tasks_app.models import Task
+from tasks_app.models import Task, Comment
 from boards_app.models import Board
 
 
@@ -84,3 +84,12 @@ class TaskUpdateSerializer(TaskSerializer):
         if value != self.instance.board:
             raise serializers.ValidationError('The board of a task cannot be changed.')
         return value
+
+class CommentSerializer(serializers.ModelSerializer):
+    """Comment with the author's full name as plain text."""
+
+    author = serializers.CharField(source='author.fullname', read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ['id', 'created_at', 'author', 'content']
