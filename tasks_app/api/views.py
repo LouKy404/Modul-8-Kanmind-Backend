@@ -6,9 +6,13 @@ from rest_framework.permissions import IsAuthenticated
 
 from boards_app.api.permissions import is_board_member
 from boards_app.models import Board
-from tasks_app.models import Task
-from .serializers import TaskSerializer, TaskUpdateSerializer
-from .permissions import IsTaskBoardMemberOrCreator
+from tasks_app.models import Task, Comment
+from .serializers import (
+    CommentSerializer, TaskSerializer, TaskUpdateSerializer,
+)
+from .permissions import (
+    IsCommentAuthor, IsTaskBoardMember, IsTaskBoardMemberOrCreator,
+)
 
 
 class TaskViewSet(viewsets.ModelViewSet):
@@ -62,3 +66,29 @@ class ReviewingTaskListView(generics.ListAPIView):
     def get_queryset(self):
         """Return only tasks where the user is the reviewer."""
         return Task.objects.filter(reviewer=self.request.user)
+
+class CommentListCreateView(generics.ListCreateAPIView):
+    """List the comments of a task or add a new one."""
+
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated & IsTaskBoardMember]
+
+    def get_queryset(self):
+        """Return only the comments of the task from the URL."""
+        return Comment.objects.filter(task_id=self.kwargs['task_id'])
+
+    def perform_create(self, serializer):
+        """Save the comment for the task with the user as author."""
+        serializer.save(task_id=self.kwargs['task_id'], author=self.request.user)
+
+
+class CommentDeleteView(generics.DestroyAPIView):
+    """Delete a single comment of a task."""
+
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated & IsCommentAuthor]
+    lookup_url_kwarg = 'comment_id'
+
+    def get_queryset(self):
+        """Return only the comments of the task from the URL."""
+        return Comment.objects.filter(task_id=self.kwargs['task_id'])
